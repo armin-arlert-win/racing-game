@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember GP — Volcano Loop</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #07090c; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); display: block; background: #0a1f2e; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="src/config.js"></script>
+<script src="src/random.js"></script>
+<script src="src/input.js"></script>
+<script src="src/track.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/cars.js"></script>
+<script src="src/render.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/main.js"></script>
+<script src="src/shots.js"></script>
+<script>
+(function () {
+  'use strict';
+  var canvas = document.getElementById('game');
+  var query = {};
+  window.location.search.replace(/^\?/, '').split('&').forEach(function (part) {
+    var kv = part.split('=');
+    if (kv[0]) query[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
+  });
+  var seed = parseInt(query.seed || String(Date.now() % 2147483647), 10) || 1;
+  var rng = EmberRandom.makeRng(seed);
+  var input = EmberInput.createInput();
+  input.attach(canvas);
+  var track = EmberTrack.buildTrack(EmberConfig);
+  var audio = EmberAudio.createAudio();
+  var game = EmberMain.createGame(canvas, EmberConfig, {
+    track: track,
+    trackApi: EmberTrack,
+    input: input,
+    audio: audio,
+    render: EmberRender,
+    cars: EmberCars,
+    physics: EmberPhysics,
+    rng: rng,
+  });
+  window.__emberGame = game;
+  window.__emberTrack = track;
+  game.start();
+})();
+</script>
+</body>
+</html>
